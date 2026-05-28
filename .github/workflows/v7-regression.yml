@@ -1,0 +1,283 @@
+# v7 baseline regression gate (T-007, reproducibility-engineer)
+#
+# Gates lab/methv* pushes and origin/main-targeting PRs against the v7 baseline
+# lock (docs/benchmark/v7-baseline-lock.md in the parent workspace): scores must
+# reproduce 42.80 / 19.65 / 52.72 within ε=0.05 per profile in both directions.
+#
+# Scope (read this before adding/removing triggers):
+# This workflow gates INSIDE-`origin` activity only — lab/methv* branches and
+# PRs targeting origin/main within Golm117/sigma. It does NOT gate the
+# origin → upstream PR boundary. That boundary is hard_no #1 (Leonard Benson II
+# author sign-off in the PR conversation) and is a human-not-CI gate per the
+# 2026-05-28 "IP boundary refinement" entry in DECISIONS.md. CI doesn't replace
+# sign-off — keep that boundary out of this workflow's trigger set.
+#
+# On failure, the workflow emits the four-piece evidence packet per
+# CONTRIBUTING.md's "CI failure routing" subsection: corpus SHA, dependency-pin
+# manifest, per-profile scores produced, ε tolerance call (pass/fail per
+# profile) — plus a preliminary classification across reproducibility-engineer's
+# four categories (flake / real regression / determinism leak / corpus-SHA
+# drift). Benchmark-engineer's determinism re-run produces the authoritative
+# classification downstream; this workflow only produces the preliminary one.
+
+name: v7 regression gate
+
+on:
+  push:
+    branches:
+      # Inclusive of methv5 (current Phase 0 baseline-reproduction) and any
+      # future methvN branches (Phase 1 multi-scale, Phase 2 threshold-strategy,
+      # etc.) per the V-numbering convention in DECISIONS.md.
+      - "lab/methv*"
+      - "lab/methv5-*"
+  pull_request:
+    # PRs targeting origin/main only. Inside the fork. NOT origin → upstream.
+    branches:
+      - main
+  workflow_dispatch: {}
+
+jobs:
+  v7-regression:
+    name: Reproduce v7 baseline within ε=0.05 per profile
+    # macos-latest chosen for floating-point parity with the v7 baseline lock,
+    # which was produced on Darwin 25.4.0. T-003's determinism audit flagged 13
+    # operations as `depends-on-platform` (numpy/Python/OS version-sensitive at
+    # the per-file score level). Aggregate scores collapse those per-file
+    # variations into identical aggregate values within the ε=0.05 tolerance,
+    # so an ubuntu runner should also pass; macos chosen for minimum surprise
+    # and direct parity with the lock environment.
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout sigma at HEAD
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.9.6 (pin from v7-baseline-lock.md)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9.6"
+          cache: pip
+
+      - name: Install pinned dependencies (numpy 2.0.2, pandas 2.3.3)
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy==2.0.2 pandas==2.3.3
+          python -c "import numpy, pandas; print(f'numpy {numpy.__version__}, pandas {pandas.__version__}, python {__import__(\"sys\").version.split()[0]}')"
+
+      - name: Cache NAB corpus at pinned SHA
+        id: nab-cache
+        uses: actions/cache@v4
+        with:
+          path: NAB
+          # Cache key includes the pinned NAB SHA — if local_run.py's
+          # NAB_PINNED_SHA ever changes, the cache key changes and a fresh
+          # clone happens. ensure_nab() will also verify SHA on cache hit.
+          key: nab-corpus-ea702d75cc2258d9d7dd35ca8e5e2539d71f3140
+
+      - name: Run v7 benchmark (local_run.py — ~81s on M-series, ~few-min on macos-latest)
+        id: benchmark
+        run: |
+          # local_run.py's ensure_nab() handles both fresh-clone-at-pin and
+          # SHA verification on existing checkouts (RuntimeError on drift).
+          python local_run.py
+
+      - name: Compare scores against v7 baseline (ε=0.05 per profile, both directions)
+        id: compare
+        if: always() && steps.benchmark.outcome == 'success'
+        run: |
+          python <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          # v7 baseline lock — docs/benchmark/v7-baseline-lock.md (parent workspace)
+          V7 = {
+              "standard":      42.80,
+              "reward_low_FP": 19.65,
+              "reward_low_FN": 52.72,
+          }
+          EPSILON = 0.05
+
+          results_path = Path("sigma_nab_results_v7.json")
+          if not results_path.exists():
+              print("FAIL: sigma_nab_results_v7.json not produced by local_run.py", file=sys.stderr)
+              sys.exit(1)
+
+          with results_path.open() as f:
+              produced = json.load(f)
+
+          # Per-profile scores
+          scores = {p: float(produced[p]["score"]) for p in V7}
+
+          # Per-profile pass/fail under ε=0.05, both directions
+          checks = {}
+          for p, baseline in V7.items():
+              actual = scores[p]
+              delta = actual - baseline
+              within = abs(delta) <= EPSILON
+              checks[p] = {
+                  "baseline":   baseline,
+                  "actual":     actual,
+                  "delta":      delta,
+                  "lower":      baseline - EPSILON,
+                  "upper":      baseline + EPSILON,
+                  "within":     within,
+              }
+
+          all_pass = all(c["within"] for c in checks.values())
+
+          # ---- Four-piece evidence packet (per CONTRIBUTING.md CI failure routing) ----
+          # Piece 1: corpus SHA — read from NAB/.git/HEAD (resolved via git)
+          try:
+              corpus_sha = subprocess.run(
+                  ["git", "-C", "NAB", "rev-parse", "HEAD"],
+                  capture_output=True, text=True, check=True,
+              ).stdout.strip()
+          except Exception as e:
+              corpus_sha = f"<unresolved: {e}>"
+
+          # Piece 2: dependency-pin manifest
+          import numpy, pandas, platform
+          pin_manifest = {
+              "python":      sys.version.split()[0],
+              "numpy":       numpy.__version__,
+              "pandas":      pandas.__version__,
+              "platform":    platform.platform(),
+              "machine":     platform.machine(),
+          }
+
+          # Piece 3: per-profile scores produced
+          scores_block = {p: round(c["actual"], 6) for p, c in checks.items()}
+
+          # Piece 4: ε tolerance call per profile
+          tolerance_call = {
+              p: ("PASS" if c["within"]
+                  else f"FAIL (delta={c['delta']:+.4f}, allowed ±{EPSILON})")
+              for p, c in checks.items()
+          }
+
+          # ---- Emit to stdout AND to $GITHUB_STEP_SUMMARY (markdown) ----
+          summary_path = Path(__import__("os").environ.get("GITHUB_STEP_SUMMARY", "/dev/null"))
+
+          def emit(line=""):
+              print(line)
+              try:
+                  with summary_path.open("a") as fh:
+                      fh.write(line + "\n")
+              except Exception:
+                  pass
+
+          if all_pass:
+              emit("## v7 baseline reproduced within ε=0.05 per profile")
+              emit("")
+              emit("| Profile | Baseline | Produced | Δ | Tolerance |")
+              emit("|---|---|---|---|---|")
+              for p, c in checks.items():
+                  emit(f"| {p} | {c['baseline']:.2f} | {c['actual']:.4f} | {c['delta']:+.4f} | ±{EPSILON} → PASS |")
+              emit("")
+              emit(f"NAB corpus SHA: `{corpus_sha}`")
+              emit(f"Pin manifest: python={pin_manifest['python']}, numpy={pin_manifest['numpy']}, pandas={pin_manifest['pandas']}")
+              emit("")
+              emit("v7 baseline reproduced within ε=0.05.")
+              sys.exit(0)
+
+          # ---- FAILURE PATH — emit the four-piece evidence packet + preliminary classification ----
+          PINNED_NAB_SHA = "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140"
+          sha_drifted = (corpus_sha != PINNED_NAB_SHA)
+
+          # Preliminary classification — reproducibility-engineer's four categories.
+          # The CI workflow only has one run of evidence, so classification is a
+          # *preliminary* hypothesis; benchmark-engineer's determinism re-run
+          # produces the authoritative classification (per CONTRIBUTING.md CI
+          # failure routing two-stage ownership).
+          if sha_drifted:
+              prelim_category = "corpus-SHA drift"
+              prelim_reason   = (
+                  f"NAB at run-time is {corpus_sha}, "
+                  f"expected pinned {PINNED_NAB_SHA}. "
+                  "Re-pin remediation per docs/benchmark/NAB_REVISION.md §5."
+              )
+          else:
+              # Pin matched, scores moved. Cannot distinguish flake vs real
+              # regression vs determinism leak from one CI run — that's
+              # benchmark-engineer's determinism re-run job downstream. We
+              # emit the most-likely category as a hypothesis and label it so.
+              breached = [p for p, c in checks.items() if not c["within"]]
+              largest_delta = max(
+                  (abs(c["delta"]) for c in checks.values() if not c["within"]),
+                  default=0.0,
+              )
+              if largest_delta > 0.50:
+                  # Far outside ε=0.05 — much more likely a real regression
+                  # than a determinism leak (those typically sit at last-ULP).
+                  prelim_category = "real regression"
+                  prelim_reason = (
+                      f"Largest breach {largest_delta:+.4f} far exceeds ε=0.05 — "
+                      "more likely candidate code regression than per-file ULP-level drift. "
+                      "Awaits benchmark-engineer determinism re-run for authoritative call."
+                  )
+              else:
+                  # Small breach — could be any of flake / determinism leak / regression
+                  prelim_category = "determinism leak | flake | real regression"
+                  prelim_reason = (
+                      f"Breach magnitude small ({largest_delta:+.4f} on {breached}). "
+                      "Indistinguishable between flake (re-run yields PASS), determinism leak "
+                      "(re-run yields same wrong scores), and small real regression (re-run "
+                      "yields same wrong scores stably) without benchmark-engineer's determinism "
+                      "re-run with bit-identical environment."
+                  )
+
+          emit("## FAIL — v7 baseline regression gate breached")
+          emit("")
+          emit("### Four-piece evidence packet (per CONTRIBUTING.md CI failure routing)")
+          emit("")
+          emit(f"**1. NAB corpus SHA at run-time:** `{corpus_sha}`")
+          if sha_drifted:
+              emit(f"   - DRIFT: expected `{PINNED_NAB_SHA}`")
+          else:
+              emit(f"   - matches pinned SHA")
+          emit("")
+          emit("**2. Dependency pin manifest:**")
+          for k, v in pin_manifest.items():
+              emit(f"   - {k}: `{v}`")
+          emit("")
+          emit("**3. Per-profile scores produced:**")
+          for p, c in checks.items():
+              emit(f"   - `{p}`: {c['actual']:.6f}  (baseline {c['baseline']:.2f}, Δ={c['delta']:+.4f})")
+          emit("")
+          emit("**4. ε=0.05 tolerance call (per profile):**")
+          for p, c in checks.items():
+              if c["within"]:
+                  emit(f"   - `{p}`: PASS (within ±{EPSILON})")
+              else:
+                  emit(f"   - `{p}`: **FAIL** — actual {c['actual']:.4f} outside [{c['lower']:.4f}, {c['upper']:.4f}], Δ={c['delta']:+.4f}")
+          emit("")
+          emit("### Preliminary classification (reproducibility-engineer, from CI)")
+          emit("")
+          emit(f"**Category:** {prelim_category}")
+          emit(f"**Reasoning:** {prelim_reason}")
+          emit("")
+          emit("Category framing (four-way):")
+          emit("- **flake** — nondeterministic infrastructure noise; re-run with bit-identical env should pass")
+          emit("- **real regression** — candidate change moved scores outside ε=0.05 reproducibly")
+          emit("- **determinism leak** — scores move between runs with identical environment")
+          emit("- **corpus-SHA drift** — NAB at run-time doesn't match the pinned SHA")
+          emit("")
+          emit("### Next step — benchmark-engineer authoritative classification")
+          emit("")
+          emit("Per CONTRIBUTING.md's two-stage ownership: the preliminary classification above is reproducibility-engineer's hypothesis from one CI run. Benchmark-engineer reproduces the run with locked environment, distinguishes 'score moved' from 'score moved nondeterministically,' and either confirms or revises. Use the failure-routing comment template in CONTRIBUTING.md when posting the resolution to the PR thread.")
+
+          sys.exit(1)
+          PY
+
+      - name: Fail the job if benchmark step failed (carry status forward)
+        if: steps.benchmark.outcome != 'success'
+        run: |
+          echo "::error::local_run.py failed before the score comparison could run."
+          echo "Most likely cause: NAB corpus SHA drift (ensure_nab() RuntimeError), missing"
+          echo "pinned dependencies, or upstream NAB availability. Check the previous step's"
+          echo "output for the exact failure. This is preliminary-classification category"
+          echo "'corpus-SHA drift' if ensure_nab() raised, else 'flake' until re-run."
+          exit 1
