@@ -28,6 +28,9 @@ from nab_scoring import (
 
 NAB_REPO_URL = "https://github.com/numenta/NAB.git"
 NAB_DIR = Path("./NAB")
+# Pinned NAB corpus SHA for v7 baseline reproducibility (T-001, 2026-05-28).
+# See docs/benchmark/NAB_REVISION.md in the parent workspace for rationale.
+NAB_PINNED_SHA = "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140"
 
 PROBATION_FRACTION = 0.15
 PROBATION_MIN = 750
@@ -40,10 +43,22 @@ TARGET_OUTLIER_RATE = 0.005
 
 def ensure_nab():
     if NAB_DIR.exists():
-        print(f"NAB repo found at {NAB_DIR}")
+        result = subprocess.run(
+            ["git", "-C", str(NAB_DIR), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=True,
+        )
+        current_sha = result.stdout.strip()
+        if current_sha != NAB_PINNED_SHA:
+            raise RuntimeError(
+                f"NAB checkout at {NAB_DIR} is at {current_sha}, "
+                f"expected pinned SHA {NAB_PINNED_SHA}. "
+                f"Remove {NAB_DIR} and re-run to clone at the pinned SHA."
+            )
+        print(f"NAB repo found at {NAB_DIR} (pinned SHA {NAB_PINNED_SHA[:12]})")
         return
-    print(f"Cloning NAB from {NAB_REPO_URL}...")
-    subprocess.run(["git", "clone", "--depth=1", NAB_REPO_URL, str(NAB_DIR)], check=True)
+    print(f"Cloning NAB from {NAB_REPO_URL} at pinned SHA {NAB_PINNED_SHA[:12]}...")
+    subprocess.run(["git", "clone", NAB_REPO_URL, str(NAB_DIR)], check=True)
+    subprocess.run(["git", "-C", str(NAB_DIR), "checkout", NAB_PINNED_SHA], check=True)
 
 
 def load_corpus():
