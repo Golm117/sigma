@@ -141,9 +141,16 @@ def optimize_threshold(corpus, all_scores, profile_name, per_file_gap):
 
 
 def main():
+    # Feature-flag toggle: set MULTISCALE_PERSISTENCE=1 in environment to enable
+    # the multi-scale persistence candidate (lab/methv5-multiscale-persistence).
+    # Default is False (flag-OFF), which reproduces the v7 baseline exactly.
+    multiscale_flag = os.environ.get("MULTISCALE_PERSISTENCE", "0").strip() == "1"
+
     print("=" * 78)
     print("SIGMA DETECTOR v7 vs REAL NAB CORPUS")
     print("Empirical-quantile adaptive z_threshold (calibrated to baseline outlier rate)")
+    if multiscale_flag:
+        print("MULTISCALE_PERSISTENCE=ON (lab/methv5-multiscale-persistence candidate)")
     print("=" * 78)
 
     print("\n[1/5] Ensuring NAB corpus is available...")
@@ -180,6 +187,7 @@ def main():
             smoothing_window=SMOOTHING_WINDOW,
             adaptive_threshold=True,
             target_outlier_rate=TARGET_OUTLIER_RATE,
+            multiscale_persistence=multiscale_flag,
         )
         all_scores[file_key] = scores
         sys.stdout.write(f"\r      [{i}/{len(corpus)}] {file_key[:60]:60s}")
@@ -235,7 +243,10 @@ def main():
     print("  Perfect                 100.00     100.00        100.00")
     print("=" * 78)
 
-    out_path = Path("./sigma_nab_results_v7.json")
+    if multiscale_flag:
+        out_path = Path("./sigma_nab_results_methv5-multiscale-persistence.json")
+    else:
+        out_path = Path("./sigma_nab_results_v7.json")
     serializable = {
         profile: {"threshold": final[profile]["threshold"], "score": final[profile]["score"]}
         for profile in PROFILES.keys()
