@@ -35,6 +35,9 @@ class SigmaDetector:
         trend_dominance_threshold: float = 2.0,
         trend_dominance_bonus: float = 0.15,
         eps: float = 1e-6,
+        priority_decay_slow: float = 0.997,    # ~333-step memory; parameter #8 (budgeted +1)
+        gamma_fast_share: float = 0.7,         # share-parameter weight-conserving split of existing gamma
+        multiscale_persistence: bool = False,  # feature flag — default OFF
     ):
         self.bw_fast = baseline_window_fast
         self.bw_slow = baseline_window_slow
@@ -48,8 +51,13 @@ class SigmaDetector:
         self.trend_dom_bonus = trend_dominance_bonus
         self.eps = eps
 
+        self.priority_decay_slow = priority_decay_slow
+        self.gamma_fast_share = gamma_fast_share
+        self.multiscale_persistence = multiscale_persistence
+
         self.buffer = deque(maxlen=baseline_window_slow)
         self.priority = 0.0
+        self.priority_slow = 0.0
 
     def _phi(self, z: float) -> float:
         z_shifted = self.k * (abs(z) - self.z_thr)
@@ -101,13 +109,24 @@ class SigmaDetector:
 
         max_component = max(c_signal, c_variance, c_trend)
         firing_intensity = max_component if max_component > self.fire_thr else 0.0
+
+        # Fast accumulator — always updated (preserves flag-OFF == v7)
         self.priority = self.priority_decay * self.priority + (1.0 - self.priority_decay) * firing_intensity
+
+        if self.multiscale_persistence:
+            # Slow accumulator — long-decay companion (parameter #8)
+            self.priority_slow = self.priority_decay_slow * self.priority_slow + (1.0 - self.priority_decay_slow) * firing_intensity
+            # Share-parameter combine — weight-conserving split of gamma's contribution
+            # gamma_fast_share splits the existing gamma between fast and slow accumulators
+            persistence_term = self.gamma_fast_share * self.priority + (1.0 - self.gamma_fast_share) * self.priority_slow
+        else:
+            persistence_term = self.priority
 
         sigma = (
             self.w1 * c_signal
             + self.w2 * c_variance
             + self.w3 * c_trend
-            + self.gamma * self.priority
+            + self.gamma * persistence_term
         )
         return float(np.clip(sigma, 0.0, 1.0))
 
