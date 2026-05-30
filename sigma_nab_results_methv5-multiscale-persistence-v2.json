@@ -1,0 +1,538 @@
+{
+  "standard": {
+    "threshold": 0.27499999999999997,
+    "score": 42.18024232626315
+  },
+  "reward_low_FP": {
+    "threshold": 0.27499999999999997,
+    "score": 19.172808727171994
+  },
+  "reward_low_FN": {
+    "threshold": 0.27499999999999997,
+    "score": 52.01461626261222
+  },
+  "per_file": [
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_825cc2.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 1,
+      "norm_standard": 92.25203502918055,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/elb_request_count_8c0756.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 0,
+      "norm_standard": 91.90648778458765,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTraffic/speed_t4013.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 0,
+      "norm_standard": 87.69834231569682,
+      "z_threshold": 3.2864551172079053
+    },
+    {
+      "file": "realAWSCloudwatch/rds_cpu_utilization_cc0c53.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 3,
+      "norm_standard": 87.42617415193929,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTraffic/occupancy_t4013.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 1,
+      "norm_standard": 86.45516114240282,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_ac20cd.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 1,
+      "norm_standard": 86.3368556115631,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_53ea38.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 3,
+      "norm_standard": 83.08492538794319,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAdExchange/exchange-3_cpm_results.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 2,
+      "norm_standard": 81.7363850626829,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTweets/Twitter_volume_FB.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 2,
+      "norm_standard": 81.6671466831032,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_network_in_257a54.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 3,
+      "norm_standard": 81.23723718997904,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realTraffic/speed_6005.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 2,
+      "norm_standard": 78.47765284345044,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTweets/Twitter_volume_KO.csv",
+      "n_windows": 3,
+      "tp": 3,
+      "fn": 0,
+      "fp": 9,
+      "norm_standard": 74.27489063074643,
+      "z_threshold": 4.27177384959444
+    },
+    {
+      "file": "realKnownCause/ambient_temperature_system_failure.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 6,
+      "norm_standard": 73.87709425050743,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/rds_cpu_utilization_e47b3b.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 9,
+      "norm_standard": 67.2746553935546,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTweets/Twitter_volume_IBM.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 11,
+      "norm_standard": 65.83380112335865,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTweets/Twitter_volume_AAPL.csv",
+      "n_windows": 4,
+      "tp": 3,
+      "fn": 1,
+      "fp": 8,
+      "norm_standard": 61.88433446802419,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realTraffic/occupancy_6005.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 3,
+      "norm_standard": 59.63264252540765,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_24ae8d.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 13,
+      "norm_standard": 59.11751820578988,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAdExchange/exchange-4_cpc_results.csv",
+      "n_windows": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 3,
+      "norm_standard": 58.52082670572002,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/grok_asg_anomaly.csv",
+      "n_windows": 3,
+      "tp": 3,
+      "fn": 0,
+      "fp": 22,
+      "norm_standard": 57.12473155215501,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTraffic/TravelTime_387.csv",
+      "n_windows": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 1,
+      "norm_standard": 56.82337596451219,
+      "z_threshold": 3.9494769068485462
+    },
+    {
+      "file": "artificialWithAnomaly/art_load_balancer_spikes.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 8,
+      "norm_standard": 55.44865219075222,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTweets/Twitter_volume_CRM.csv",
+      "n_windows": 3,
+      "tp": 3,
+      "fn": 0,
+      "fp": 13,
+      "norm_standard": 52.97603201653619,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "artificialWithAnomaly/art_daily_jumpsup.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 7,
+      "norm_standard": 52.954123130017855,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "artificialWithAnomaly/art_daily_jumpsdown.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 7,
+      "norm_standard": 52.852075782486786,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "artificialWithAnomaly/art_increase_spike_density.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 8,
+      "norm_standard": 52.127555120044626,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realKnownCause/nyc_taxi.csv",
+      "n_windows": 5,
+      "tp": 5,
+      "fn": 0,
+      "fp": 38,
+      "norm_standard": 51.67170548548038,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_network_in_5abac7.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 15,
+      "norm_standard": 51.56157633491371,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realKnownCause/rogue_agent_key_updown.csv",
+      "n_windows": 2,
+      "tp": 2,
+      "fn": 0,
+      "fp": 16,
+      "norm_standard": 51.523855000316516,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_77c1ca.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 8,
+      "norm_standard": 49.57319893894698,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_disk_write_bytes_1ef3de.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 8,
+      "norm_standard": 48.51306071251665,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realKnownCause/ec2_request_latency_system_failure.csv",
+      "n_windows": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 0,
+      "norm_standard": 47.610039604311254,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "artificialWithAnomaly/art_daily_flatmiddle.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 7,
+      "norm_standard": 46.73941956244239,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realTraffic/speed_7578.csv",
+      "n_windows": 4,
+      "tp": 2,
+      "fn": 2,
+      "fp": 2,
+      "norm_standard": 45.715761763010974,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_disk_write_bytes_c0d644.csv",
+      "n_windows": 3,
+      "tp": 3,
+      "fn": 0,
+      "fp": 22,
+      "norm_standard": 44.94129130822144,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realTweets/Twitter_volume_GOOG.csv",
+      "n_windows": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 13,
+      "norm_standard": 41.70935639827085,
+      "z_threshold": 3.083386031933666
+    },
+    {
+      "file": "realTweets/Twitter_volume_AMZN.csv",
+      "n_windows": 4,
+      "tp": 2,
+      "fn": 2,
+      "fp": 6,
+      "norm_standard": 38.017591876528066,
+      "z_threshold": 3.3160854812932157
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_fe7f93.csv",
+      "n_windows": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 16,
+      "norm_standard": 34.69905545404272,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAdExchange/exchange-3_cpc_results.csv",
+      "n_windows": 3,
+      "tp": 1,
+      "fn": 2,
+      "fp": 1,
+      "norm_standard": 31.38793922883215,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realKnownCause/cpu_utilization_asg_misconfiguration.csv",
+      "n_windows": 1,
+      "tp": 1,
+      "fn": 0,
+      "fp": 9,
+      "norm_standard": 30.95521144748095,
+      "z_threshold": 2.965202243080877
+    },
+    {
+      "file": "realKnownCause/rogue_agent_key_hold.csv",
+      "n_windows": 2,
+      "tp": 1,
+      "fn": 1,
+      "fp": 5,
+      "norm_standard": 18.80949611781869,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realKnownCause/machine_temperature_system_failure.csv",
+      "n_windows": 4,
+      "tp": 2,
+      "fn": 2,
+      "fp": 17,
+      "norm_standard": 18.047196399495448,
+      "z_threshold": 3.0848226753064854
+    },
+    {
+      "file": "realAdExchange/exchange-4_cpm_results.csv",
+      "n_windows": 4,
+      "tp": 1,
+      "fn": 3,
+      "fp": 5,
+      "norm_standard": 16.33789257891658,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTweets/Twitter_volume_PFE.csv",
+      "n_windows": 4,
+      "tp": 2,
+      "fn": 2,
+      "fp": 30,
+      "norm_standard": 3.89656387563866,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realTweets/Twitter_volume_CVS.csv",
+      "n_windows": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 33,
+      "norm_standard": 3.887477200011985,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realTweets/Twitter_volume_UPS.csv",
+      "n_windows": 5,
+      "tp": 2,
+      "fn": 3,
+      "fp": 29,
+      "norm_standard": 3.1707770254978556,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "artificialNoAnomaly/art_daily_no_noise.csv",
+      "n_windows": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 12,
+      "norm_standard": 0.0,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "artificialNoAnomaly/art_daily_perfect_square_wave.csv",
+      "n_windows": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 12,
+      "norm_standard": 0.0,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "artificialNoAnomaly/art_daily_small_noise.csv",
+      "n_windows": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 12,
+      "norm_standard": 0.0,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "artificialNoAnomaly/art_flatline.csv",
+      "n_windows": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "norm_standard": 0.0,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "artificialNoAnomaly/art_noisy.csv",
+      "n_windows": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "norm_standard": 0.0,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_5f5533.csv",
+      "n_windows": 2,
+      "tp": 0,
+      "fn": 2,
+      "fp": 0,
+      "norm_standard": 0.0,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAWSCloudwatch/ec2_cpu_utilization_c6585a.csv",
+      "n_windows": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 12,
+      "norm_standard": 0.0,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "realAWSCloudwatch/iio_us-east-1_i-a2eb1cd9_NetworkIn.csv",
+      "n_windows": 2,
+      "tp": 0,
+      "fn": 2,
+      "fp": 0,
+      "norm_standard": 0.0,
+      "z_threshold": 4.059684913505156
+    },
+    {
+      "file": "realAdExchange/exchange-2_cpc_results.csv",
+      "n_windows": 1,
+      "tp": 0,
+      "fn": 1,
+      "fp": 0,
+      "norm_standard": 0.0,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realAdExchange/exchange-2_cpm_results.csv",
+      "n_windows": 2,
+      "tp": 0,
+      "fn": 2,
+      "fp": 0,
+      "norm_standard": 0.0,
+      "z_threshold": 2.5
+    },
+    {
+      "file": "realTraffic/TravelTime_451.csv",
+      "n_windows": 1,
+      "tp": 0,
+      "fn": 1,
+      "fp": 1,
+      "norm_standard": -5.537058708494975,
+      "z_threshold": 5.0
+    },
+    {
+      "file": "artificialWithAnomaly/art_daily_nojump.csv",
+      "n_windows": 1,
+      "tp": 0,
+      "fn": 1,
+      "fp": 7,
+      "norm_standard": -38.75941095946479,
+      "z_threshold": 5.0
+    }
+  ]
+}
