@@ -19,6 +19,17 @@ from collections import deque
 
 
 class SigmaDetector:
+    # ALPHA_SLOW: methodology-frozen exponent for the multi-scale-persistence-v2 Form A probe.
+    # priority_decay_slow = priority_decay ** ALPHA_SLOW lands the slow decay at ~0.985
+    # (in [0.98, 0.99] range per methodology-reviewer's family-scope ruling, Touchpoint B
+    # closeout 2026-05-30) without consuming a parameter-budget slot per Touchpoint A v2
+    # Q(c) ruling (docs/methodology/methv5-multiscale-persistence-v2-touchpoint-A.md):
+    # named methodology-grounded constants in score() do NOT count against the 7-parameter
+    # discipline, subject to three guardrails (named, source-commented, fresh Touchpoint A
+    # required for value change). Changing ALPHA_SLOW = 0.50 to any other value requires
+    # a fresh Touchpoint A pre-check.
+    ALPHA_SLOW = 0.50
+
     def __init__(
         self,
         baseline_window_fast: int = 600,
@@ -35,6 +46,8 @@ class SigmaDetector:
         trend_dominance_threshold: float = 2.0,
         trend_dominance_bonus: float = 0.15,
         eps: float = 1e-6,
+        gamma_fast_share_v2: float = 0.5,             # share-param weight-conserving split (Touchpoint A Q2 precedent)
+        multiscale_persistence_v2: bool = False,      # feature flag for Form A v2 probe; default OFF
     ):
         self.bw_fast = baseline_window_fast
         self.bw_slow = baseline_window_slow
@@ -47,9 +60,12 @@ class SigmaDetector:
         self.trend_dom_thr = trend_dominance_threshold
         self.trend_dom_bonus = trend_dominance_bonus
         self.eps = eps
+        self.gamma_fast_share_v2 = gamma_fast_share_v2
+        self.multiscale_persistence_v2 = multiscale_persistence_v2
 
         self.buffer = deque(maxlen=baseline_window_slow)
         self.priority = 0.0
+        self.priority_slow = 0.0
 
     def _phi(self, z: float) -> float:
         z_shifted = self.k * (abs(z) - self.z_thr)
@@ -101,13 +117,24 @@ class SigmaDetector:
 
         max_component = max(c_signal, c_variance, c_trend)
         firing_intensity = max_component if max_component > self.fire_thr else 0.0
+
+        # Fast accumulator — always updated (preserves flag-OFF == v7)
         self.priority = self.priority_decay * self.priority + (1.0 - self.priority_decay) * firing_intensity
+
+        if self.multiscale_persistence_v2:
+            # Form A: priority_decay_slow = priority_decay ** ALPHA_SLOW; no budgeted parameter
+            priority_decay_slow = self.priority_decay ** self.ALPHA_SLOW
+            self.priority_slow = priority_decay_slow * self.priority_slow + (1.0 - priority_decay_slow) * firing_intensity
+            # Share-parameter combine (Touchpoint A Q2 precedent from first variant)
+            persistence_term = self.gamma_fast_share_v2 * self.priority + (1.0 - self.gamma_fast_share_v2) * self.priority_slow
+        else:
+            persistence_term = self.priority
 
         sigma = (
             self.w1 * c_signal
             + self.w2 * c_variance
             + self.w3 * c_trend
-            + self.gamma * self.priority
+            + self.gamma * persistence_term
         )
         return float(np.clip(sigma, 0.0, 1.0))
 
