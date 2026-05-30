@@ -146,11 +146,21 @@ def main():
     # Default is False (flag-OFF), which reproduces the v7 baseline exactly.
     multiscale_flag = os.environ.get("MULTISCALE_PERSISTENCE", "0").strip() == "1"
 
+    # Sweep parameter: set GAMMA_FAST_SHARE=<float> in environment to override
+    # the gamma_fast_share default (0.7) when MULTISCALE_PERSISTENCE=1.
+    # Only meaningful when multiscale_flag is True; ignored otherwise.
+    # Used on lab/methv5-multiscale-persistence-share-sweep to sweep {0.5, 0.8, 0.9}.
+    gamma_fast_share_override = None
+    if "GAMMA_FAST_SHARE" in os.environ:
+        gamma_fast_share_override = float(os.environ["GAMMA_FAST_SHARE"].strip())
+
     print("=" * 78)
     print("SIGMA DETECTOR v7 vs REAL NAB CORPUS")
     print("Empirical-quantile adaptive z_threshold (calibrated to baseline outlier rate)")
     if multiscale_flag:
-        print("MULTISCALE_PERSISTENCE=ON (lab/methv5-multiscale-persistence candidate)")
+        share_label = f"{gamma_fast_share_override}" if gamma_fast_share_override is not None else "0.7 (default)"
+        print(f"MULTISCALE_PERSISTENCE=ON (lab/methv5-multiscale-persistence candidate)")
+        print(f"  gamma_fast_share={share_label}")
     print("=" * 78)
 
     print("\n[1/5] Ensuring NAB corpus is available...")
@@ -181,14 +191,16 @@ def main():
     all_scores = {}
     for i, (file_key, payload) in enumerate(corpus.items(), 1):
         values = payload["df"]["value"].to_numpy()
-        scores = run_detector(
-            values,
+        detector_kwargs = dict(
             probation_steps=per_file_probation[file_key],
             smoothing_window=SMOOTHING_WINDOW,
             adaptive_threshold=True,
             target_outlier_rate=TARGET_OUTLIER_RATE,
             multiscale_persistence=multiscale_flag,
         )
+        if multiscale_flag and gamma_fast_share_override is not None:
+            detector_kwargs["gamma_fast_share"] = gamma_fast_share_override
+        scores = run_detector(values, **detector_kwargs)
         all_scores[file_key] = scores
         sys.stdout.write(f"\r      [{i}/{len(corpus)}] {file_key[:60]:60s}")
         sys.stdout.flush()
@@ -244,7 +256,13 @@ def main():
     print("=" * 78)
 
     if multiscale_flag:
-        out_path = Path("./sigma_nab_results_methv5-multiscale-persistence.json")
+        if gamma_fast_share_override is not None:
+            # Sweep run: tag filename with the specific share value to avoid overwriting
+            # prior sweep results. E.g., sigma_nab_results_methv5-multiscale-persistence-share0.5.json
+            share_str = str(gamma_fast_share_override).rstrip("0").rstrip(".")
+            out_path = Path(f"./sigma_nab_results_methv5-multiscale-persistence-share{share_str}.json")
+        else:
+            out_path = Path("./sigma_nab_results_methv5-multiscale-persistence.json")
     else:
         out_path = Path("./sigma_nab_results_v7.json")
     serializable = {
